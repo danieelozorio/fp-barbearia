@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda do Fernando</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#141414,#f4f1ea);--soft:light-dark(#5f5a50,#bdb6a8);--gold:#f2a516;--neg:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1f6f4a,#7fd6a8);--line:light-dark(#e5ddcc,#353535)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+h1,h2{font-family:"Sedgwick Ave Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .3em}
+h1{font-size:clamp(30px,5vw,44px)}
+.top{background:#0e0e0e;color:#fff;padding:20px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--gold);font-family:"Sedgwick Ave Display",serif;font-size:22px;margin-bottom:10px}
+.brand img{width:60px;height:60px;object-fit:cover;border-radius:12px}
+main{max-width:900px;margin:0 auto;padding:20px max(5vw,16px) 60px}
+button,input{font:inherit;font-size:16px}
+button{font-weight:700;min-height:44px;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--gold);color:#111}
+button.ghost{background:transparent;border:2px solid var(--line);color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+input{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.bar input{width:auto;flex:1;min-width:150px}
+.figs{display:flex;gap:24px;flex-wrap:wrap;color:#d6d0c4}
+.figs strong{display:block;font-family:"Sedgwick Ave Display",serif;font-weight:400;font-size:34px;color:var(--gold)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+li .h{font-family:"Sedgwick Ave Display",serif;font-size:24px;color:var(--gold)}
+li small{display:block;color:var(--soft)}
+li .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+li .acts button{min-height:40px;padding:6px 12px}
+li.cancelado{opacity:.45}li.cancelado .h{text-decoration:line-through}
+li.concluido .h{color:var(--ok)}
+.day{font-weight:700;margin:18px 0 0;color:var(--soft)}
+a{color:inherit}
+.err{color:var(--neg);font-weight:500}
+.empty{color:var(--soft);padding:16px 0}
+@media(max-width:560px){li{grid-template-columns:56px minmax(0,1fr)}li .acts{grid-column:1/-1;justify-content:flex-start}}
+details{margin-top:24px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><img src="logo.jpg" alt="Logo da FP Barbearia"><span>FP Barbearia</span></div>
+  <h1>Agenda do Fernando</h1>
+  <div class="figs" id="figs" hidden>
+    <div>Clientes<strong id="fN">0</strong></div>
+    <div>Previsto<strong id="fV">R$ 0</strong></div>
+  </div>
+</div>
+<main>
+  <form class="card" id="login">
+    <label for="senha"><b>Senha do painel</b></label>
+    <div class="bar" style="margin-top:8px"><input id="senha" type="password" autocomplete="current-password" required><button>Entrar</button></div>
+    <p class="err" id="lerr"></p>
+  </form>
+
+  <section id="app" hidden>
+    <div class="bar">
+      <button class="ghost" id="prev" aria-label="Dia anterior">‹</button>
+      <input type="date" id="dia" aria-label="Dia">
+      <button class="ghost" id="next" aria-label="Próximo dia">›</button>
+      <button class="ghost" id="hoje">Hoje</button>
+      <button class="ghost" id="semana" aria-pressed="false">Próximos 7 dias</button>
+    </div>
+    <div class="card"><div id="list"></div></div>
+    <p class="err" id="aerr"></p>
+    <details>
+      <summary>Trocar senha</summary>
+      <form id="troca" class="card" style="margin-top:10px">
+        <label for="nova">Nova senha (8 caracteres ou mais)</label>
+        <div class="bar" style="margin-top:8px"><input id="nova" type="password" autocomplete="new-password" minlength="8" required><button>Salvar</button></div>
+        <p id="tmsg"></p>
+      </form>
+    </details>
+    <p><button class="ghost" id="sair">Sair</button> <a href="index.html">Ver o site</a></p>
+  </section>
+</main>
+<script>
+{
+const API="https://lbzaevuogcewnhbfslvf.supabase.co/rest/v1/";
+const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiemFldnVvZ2Nld25oYmZzbHZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODczNTIsImV4cCI6MjExMzM2MzM1Mn0.Aeqd-mZAEiu-VYehoOJJDAMHIEew6ZtffhoZz9rSmEk";
+const $=i=>document.getElementById(i);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pad=n=>String(n).padStart(2,"0");
+const spToday=()=>{const n=new Date(Date.now()-3*3600e3);return n.getUTCFullYear()+"-"+pad(n.getUTCMonth()+1)+"-"+pad(n.getUTCDate())};
+const addDays=(k,n)=>{const [y,m,d]=k.split("-").map(Number);const x=new Date(Date.UTC(y,m-1,d+n));return x.getUTCFullYear()+"-"+pad(x.getUTCMonth()+1)+"-"+pad(x.getUTCDate())};
+const spParts=iso=>{const x=new Date(Date.parse(iso)-3*3600e3);return{k:x.getUTCFullYear()+"-"+pad(x.getUTCMonth()+1)+"-"+pad(x.getUTCDate()),t:pad(x.getUTCHours())+":"+pad(x.getUTCMinutes())}};
+const DAYN=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const label=k=>{const [y,m,d]=k.split("-").map(Number);const x=new Date(y,m-1,d);return DAYN[x.getDay()]+", "+pad(d)+"/"+pad(m)};
+
+let senha="", rows=[], week=false;
+try{senha=sessionStorage.getItem("fp_senha")||""}catch{}
+$("dia").value=spToday();
+
+async function api(path,body){
+  const r=await fetch(API+path,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error(j?.message||"Erro de conexão");
+  return j;
+}
+async function load(){
+  const de=$("dia").value||spToday(), ate=week?addDays(de,6):de;
+  $("list").innerHTML=`<p class="empty">Carregando…</p>`;
+  try{rows=await api("rpc/agenda_admin",{p_senha:senha,de,ate});$("aerr").textContent="";draw()}
+  catch(e){if(/Senha/.test(e.message)){logout();$("lerr").textContent="Senha incorreta."}else $("aerr").textContent=e.message}
+}
+function draw(){
+  const ativos=rows.filter(r=>r.status!=="cancelado");
+  $("fN").textContent=ativos.length;$("fV").textContent=brl(ativos.reduce((s,r)=>s+Number(r.preco),0));
+  if(!rows.length){$("list").innerHTML=`<p class="empty">Nenhum horário marcado ${week?"nestes 7 dias":"neste dia"}.</p>`;return}
+  let last="",h="";
+  for(const r of rows){
+    const p=spParts(r.inicio),f=spParts(r.fim);
+    if(week&&p.k!==last){if(last)h+="</ul>";h+=`<p class="day">${label(p.k)}</p><ul>`;last=p.k}
+    else if(!last){h+="<ul>";last=p.k}
+    const tel=String(r.cliente_tel).replace(/\D/g,"");
+    const wa=tel?`https://wa.me/${tel.length<=11?"55"+tel:tel}`:"";
+    h+=`<li class="${esc(r.status)}"><span class="h">${p.t}</span><span><b>${esc(r.cliente_nome)}</b><small>${esc(r.servico)} · ${brl(r.preco)} · até ${f.t}${r.status!=="confirmado"?" · "+esc(r.status):""}</small>${wa?`<small><a href="${wa}" target="_blank" rel="noopener">${esc(r.cliente_tel)}</a></small>`:""}</span>
+      <span class="acts">${r.status==="confirmado"?`<button data-id="${esc(r.id)}" data-s="concluido">Atendido</button><button class="ghost" data-id="${esc(r.id)}" data-s="cancelado">Cancelar</button>`:`<button class="ghost" data-id="${esc(r.id)}" data-s="confirmado">Reabrir</button>`}</span></li>`;
+  }
+  $("list").innerHTML=h+"</ul>";
+}
+function show(){$("login").hidden=true;$("app").hidden=false;$("figs").hidden=false;load()}
+function logout(){senha="";try{sessionStorage.removeItem("fp_senha")}catch{}$("login").hidden=false;$("app").hidden=true;$("figs").hidden=true}
+
+$("login").addEventListener("submit",async e=>{e.preventDefault();senha=$("senha").value;$("lerr").textContent="";try{await api("rpc/agenda_admin",{p_senha:senha,de:spToday(),ate:spToday()});try{sessionStorage.setItem("fp_senha",senha)}catch{}$("senha").value="";show()}catch(x){$("lerr").textContent=/Senha/.test(x.message)?"Senha incorreta.":x.message}});
+$("list").addEventListener("click",async e=>{const b=e.target.closest("button[data-id]");if(!b)return;
+  if(b.dataset.s==="cancelado"&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Confirmar cancelamento";return}
+  b.disabled=true;try{await api("rpc/mudar_status",{p_senha:senha,p_id:b.dataset.id,p_status:b.dataset.s});load()}catch(x){$("aerr").textContent=x.message;b.disabled=false}});
+$("dia").addEventListener("change",load);
+$("prev").onclick=()=>{$("dia").value=addDays($("dia").value||spToday(),week?-7:-1);load()};
+$("next").onclick=()=>{$("dia").value=addDays($("dia").value||spToday(),week?7:1);load()};
+$("hoje").onclick=()=>{$("dia").value=spToday();load()};
+$("semana").onclick=()=>{week=!week;$("semana").setAttribute("aria-pressed",week);$("semana").textContent=week?"Só um dia":"Próximos 7 dias";load()};
+$("sair").onclick=logout;
+$("troca").addEventListener("submit",async e=>{e.preventDefault();const n=$("nova").value;try{await api("rpc/trocar_senha",{p_atual:senha,p_nova:n});senha=n;try{sessionStorage.setItem("fp_senha",n)}catch{}$("nova").value="";$("tmsg").textContent="Senha trocada."}catch(x){$("tmsg").textContent=x.message}});
+setInterval(()=>{if(senha&&!document.hidden)load()},60000);
+if(senha)show();
+}
+</script>
+</body>
+</html>

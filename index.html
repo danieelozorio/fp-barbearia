@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FP Barbearia</title>
+<meta name="claude:search" content="Site de barbearia com agendamento em formato de app: o cliente escolhe o serviço, vê os horários livres e reserva na hora. Tem lista de serviços com preços, horário de funcionamento e endereço. Visual preto com dourado e branco, com o logo dourado com coroa. Parecido com um app de reserva de barbearia.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#141414,#f4f1ea);--soft:light-dark(#5f5a50,#bdb6a8);--blue:#0e0e0e;--red:#f2a516;--deep:light-dark(#b86a00,#f2a516);--line:light-dark(#e5ddcc,#353535)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sedgwick Ave Display","Abril Fatface",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(40px,6vw,64px)}h2{font-size:clamp(32px,4vw,46px)}h3{font-size:22px}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:12px 22px;border-radius:999px;border:0;cursor:pointer;background:var(--red);color:#111;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px max(5vw,16px);display:flex;align-items:center;gap:16px}
+header b{font-family:"Sedgwick Ave Display",serif;font-weight:400;font-size:26px;flex:1;color:var(--red)}
+header nav{display:flex;gap:20px}header nav a{text-decoration:none;font-weight:500}
+header .btn{min-height:40px;padding:8px 18px}
+@media(max-width:760px){header nav{display:none}}
+/* hero */
+.hero{background:var(--blue);color:#fff;padding-top:24px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero p{font-size:18px;color:#d6d0c4;max-width:34ch}
+.hero .logo{width:100%;height:auto;display:block;border-radius:24px;box-shadow:none}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+@media(max-width:760px){.hero .in{grid-template-columns:1fr}.hero .logo{max-width:320px;margin:0 auto}}
+/* services */
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:20px}
+.svc div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.svc strong{font-size:18px}.svc span{color:var(--soft)}
+.svc em{font-style:normal;font-family:"Sedgwick Ave Display",serif;font-size:32px;color:var(--deep);margin-top:auto}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+/* app */
+.appband{background:var(--red);color:#111}
+.appgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px;align-items:start}
+@media(max-width:860px){.appgrid{grid-template-columns:1fr}}
+.appband p{color:#3a2a00;max-width:40ch}
+.appband .btn,.appband button:not(.opt):not(.ghost){background:#111;color:#f2a516}
+.phone{background:var(--card);color:var(--ink);border-radius:28px;padding:22px;box-shadow:0 24px 50px rgba(0,0,0,.25);border:8px solid #111}
+.steps{display:flex;gap:6px;margin-bottom:16px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--red)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.opt{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:14px;text-align:left;justify-content:space-between;font-weight:500;padding:12px 14px}
+.opt[aria-pressed=true]{border-color:var(--red);background:light-dark(#fff3d6,#3a2c10)}
+.opt:disabled{opacity:.35;cursor:not-allowed}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.days .opt{flex:none;scroll-snap-align:start;flex-direction:column;align-items:center;min-width:72px;text-align:center;gap:0;line-height:1.2}
+.days .opt small{font-size:13px;color:var(--soft)}
+.times{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));margin-top:14px}
+.times .opt{justify-content:center}
+label{display:block;font-weight:500;margin:12px 0 4px}
+input{width:100%;font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.sum{background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:14px}
+.sum p{margin:2px 0;color:var(--ink)}
+.empty{color:var(--soft);margin:10px 0}
+.err{color:light-dark(#b3261e,#ff8a80);font-weight:500;margin-top:10px}
+.ok{font-size:44px;line-height:1}
+/* info */
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.hrs div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrs .now{color:var(--deep);font-weight:700}
+footer{background:var(--blue);color:#d6d0c4;font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+/* bottom app bar on phones */
+.tab{display:none}
+@media(max-width:760px){.tab{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--blue);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab a{flex:1;text-align:center;color:#fff;text-decoration:none;font-size:13px;padding:8px 0;min-height:44px}
+.tab a.go{background:var(--red);color:#111;border-radius:14px;font-weight:700}
+body{padding-bottom:70px}}
+</style>
+</head>
+<body>
+<header>
+  <b>FP Barbearia</b>
+  <nav><a href="#servicos">Serviços</a><a href="#agendar">Agendar</a><a href="#contato">Horários e endereço</a></nav>
+  <a class="btn" href="#agendar">Agendar</a>
+</header>
+
+<section class="hero band">
+  <div class="in">
+    <div>
+      <h1>Corte, barba e conversa boa.</h1>
+      <p>A barbearia do Fernando. Escolha o serviço, o dia e o horário aqui mesmo: seu pedido chega direto no WhatsApp dele.</p>
+      <div class="acts"><a class="btn" href="#agendar">Agendar horário</a><a class="btn ghost" href="#servicos">Ver serviços</a></div>
+    </div>
+    <img class="logo" src="logo.jpg" alt="Logo da FP Barbearia: letras FP douradas com coroa e faixa escrita Barbearia" width="900" height="900">
+  </div>
+</section>
+
+<section class="band" id="servicos">
+  <div class="in">
+    <h2>Serviços</h2>
+    <div class="svc" id="svcList"></div>
+    <p class="note">Preços e duração de exemplo: troque pelos valores reais da barbearia.</p>
+  </div>
+</section>
+
+<section class="band appband" id="agendar">
+  <div class="in appgrid">
+    <div>
+      <h2>Agende pelo app</h2>
+      <p>Escolha o serviço e veja só os horários livres. Sua vaga fica reservada na hora. No celular, use "Adicionar à tela inicial" para abrir como app.</p>
+    </div>
+    <div class="phone" aria-live="polite">
+      <div class="steps" id="steps"></div>
+      <div id="screen"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contato">
+  <div class="in info">
+    <div>
+      <h2>Horários</h2>
+      <div class="hrs" id="hrs"></div>
+      <p class="note">Horários de exemplo.</p>
+    </div>
+    <div>
+      <h2>Onde fica</h2>
+      <p id="addr"></p>
+      <p>WhatsApp: <span id="wa"></span></p>
+      <a class="btn" id="maps" href="https://www.google.com/maps" target="_blank" rel="noopener">Abrir no mapa</a>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="in"><span>FP Barbearia · Fernando</span><a href="painel.html">Área do barbeiro</a></div></footer>
+
+<nav class="tab"><a href="#servicos">Serviços</a><a href="#agendar" class="go">Agendar</a><a href="#contato">Contato</a></nav>
+
+<script>
+{
+// ===== Dados da barbearia: edite aqui =====
+const SHOP = {
+  whatsapp: "",            // só números com DDI e DDD, ex.: 5511999990000
+  endereco: "Endereço da barbearia (a preencher)",
+  mapa: ""
+};
+const API = "https://lbzaevuogcewnhbfslvf.supabase.co/rest/v1/";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiemFldnVvZ2Nld25oYmZzbHZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODczNTIsImV4cCI6MjExMzM2MzM1Mn0.Aeqd-mZAEiu-VYehoOJJDAMHIEew6ZtffhoZz9rSmEk";
+// ==========================================
+let SERVICES = [
+  {id:"corte", nome:"Corte", descricao:"Máquina e tesoura, com acabamento", preco:45, minutos:30},
+  {id:"barba", nome:"Barba", descricao:"Toalha quente e navalha", preco:35, minutos:30},
+  {id:"combo", nome:"Corte e barba", descricao:"O pacote completo", preco:70, minutos:60},
+  {id:"pezinho", nome:"Pezinho", descricao:"Acabamento entre um corte e outro", preco:15, minutos:15},
+  {id:"sobrancelha", nome:"Sobrancelha", descricao:"Na navalha", preco:15, minutos:15},
+  {id:"infantil", nome:"Corte infantil", descricao:"Até 12 anos", preco:35, minutos:30}
+];
+let HOURS = [null,["09:00","19:00"],["09:00","19:00"],["09:00","19:00"],["09:00","19:00"],["09:00","19:00"],["08:00","16:00"]];
+const DAYN = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+
+const $ = i => document.getElementById(i);
+const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pad = n => String(n).padStart(2,"0");
+const key = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const fromKey = k => {const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const toMin = t => {const [h,m]=t.split(":").map(Number);return h*60+m};
+// horário de Brasília (UTC-3, sem horário de verão)
+const spNow = () => new Date(Date.now()-3*3600e3);
+const spToday = () => {const n=spNow();return n.getUTCFullYear()+"-"+pad(n.getUTCMonth()+1)+"-"+pad(n.getUTCDate())};
+const iso = (k,t) => k+"T"+t+":00-03:00";
+
+async function api(path, body){
+  const r = await fetch(API+path,{method:body?"POST":"GET",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error(j?.message||"Erro de conexão");
+  return j;
+}
+
+function drawStatic(){
+  $("svcList").innerHTML = SERVICES.map(s=>`<div><strong>${esc(s.nome)}</strong><span>${esc(s.descricao)} · ${esc(s.minutos)} min</span><em>${brl(s.preco)}</em></div>`).join("");
+  const today = fromKey(spToday()).getDay();
+  $("hrs").innerHTML = [1,2,3,4,5,6,0].map(i=>`<div class="${i===today?"now":""}"><span>${DAYN[i]}${i===today?" (hoje)":""}</span><span>${HOURS[i]?HOURS[i].join(" às ").replace(/:00/g,"h"):"Fechado"}</span></div>`).join("");
+}
+$("addr").textContent = SHOP.endereco;
+$("wa").textContent = SHOP.whatsapp ? "+"+SHOP.whatsapp : "número a preencher";
+if (SHOP.mapa) $("maps").href = SHOP.mapa;
+document.querySelectorAll(".note").forEach(n=>n.hidden=true);
+
+let online = false, busy = {}, sending = false, err = "", doneId = null;
+let st = {step:0, svc:null, day:null, time:null, name:"", phone:""};
+
+function days(){
+  const out=[], d=fromKey(spToday());
+  for(let i=0;out.length<14 && i<30;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(HOURS[x.getDay()])out.push(x)}
+  return out;
+}
+function slots(k){
+  const d=fromKey(k), h=HOURS[d.getDay()]; if(!h) return [];
+  const s=SERVICES.find(x=>x.id===st.svc), len=s?s.minutos:30, out=[];
+  const n=spNow(), nowMin = k===spToday() ? n.getUTCHours()*60+n.getUTCMinutes()+15 : -1;
+  const b=(busy[k]||[]);
+  for(let m=toMin(h[0]); m+len<=toMin(h[1]); m+=15){
+    if(m%30 && len>=30) continue;
+    const t=pad(m/60|0)+":"+pad(m%60), a=Date.parse(iso(k,t)), z=a+len*60e3;
+    const taken=b.some(x=>a<x[1]&&z>x[0]);
+    out.push({t, off: m<nowMin || taken});
+  }
+  return out;
+}
+async function loadBusy(k){
+  if(!online) return;
+  try{ const r=await api("rpc/ocupados",{dia:k}); busy[k]=r.map(x=>[Date.parse(x.inicio),Date.parse(x.fim)]); }
+  catch{ busy[k]=busy[k]||[]; }
+  if(st.step===1 && st.day===k) render();
+}
+function waMsg(){
+  const s=SERVICES.find(x=>x.id===st.svc), d=fromKey(st.day);
+  return `Olá, Fernando! ${online?"Acabei de agendar":"Quero agendar"}:\n• ${s.nome} (${brl(s.preco)})\n• ${DAYN[d.getDay()]}, ${d.toLocaleDateString("pt-BR")} às ${st.time}\n• Nome: ${st.name}${st.phone?"\n• Telefone: "+st.phone:""}`;
+}
+
+function render(){
+  $("steps").innerHTML=[0,1,2,3].map(i=>`<i class="${i<=st.step?"on":""}"></i>`).join("");
+  const sc=$("screen"); let h="";
+  if(st.step===0){
+    h=`<h3>Qual serviço?</h3><div class="opts">${SERVICES.map(s=>`<button class="opt" data-svc="${esc(s.id)}" aria-pressed="${st.svc===s.id}"><span>${esc(s.nome)}</span><span>${brl(s.preco)}</span></button>`).join("")}</div>
+       <div class="nav"><span></span><button id="next" ${st.svc?"":"disabled"}>Continuar</button></div>`;
+  } else if(st.step===1){
+    const ds=days(); if(!st.day||!ds.some(d=>key(d)===st.day)) st.day=key(ds[0]);
+    if(online && !busy[st.day]) loadBusy(st.day);
+    const loading = online && !busy[st.day];
+    const sl=slots(st.day);
+    h=`<h3>Quando?</h3><div class="days">${ds.map(d=>{const k=key(d);return `<button class="opt" data-day="${k}" aria-pressed="${st.day===k}"><small>${DAYN[d.getDay()].slice(0,3)}</small><strong>${d.getDate()}</strong><small>${d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")}</small></button>`}).join("")}</div>
+       <div class="opts times">${loading?`<p class="empty">Buscando horários livres…</p>`:sl.some(s=>!s.off)?sl.map(s=>`<button class="opt" data-time="${s.t}" aria-pressed="${st.time===s.t}" ${s.off?"disabled":""}>${s.t}</button>`).join(""):`<p class="empty">Sem horários livres neste dia. Escolha outro.</p>`}</div>
+       <div class="nav"><button class="ghost" id="back">Voltar</button><button id="next" ${st.time?"":"disabled"}>Continuar</button></div>`;
+  } else if(st.step===2){
+    h=`<h3>Seus dados</h3><form id="f"><label for="nm">Nome</label><input id="nm" autocomplete="name" required minlength="2" value="${esc(st.name)}"><label for="ph">WhatsApp</label><input id="ph" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(00) 00000-0000" value="${esc(st.phone)}">
+       <div class="nav"><button type="button" class="ghost" id="back">Voltar</button><button>Revisar</button></div></form>`;
+  } else if(st.step===3){
+    const s=SERVICES.find(x=>x.id===st.svc), d=fromKey(st.day);
+    h=`<h3>Confere?</h3><div class="sum"><p><strong>${esc(s.nome)}</strong> · ${brl(s.preco)} · ${esc(s.minutos)} min</p><p>${DAYN[d.getDay()]}, ${d.toLocaleDateString("pt-BR")} às ${st.time}</p><p>${esc(st.name)} · ${esc(st.phone)}</p></div>
+       ${err?`<p class="err">${esc(err)}</p>`:""}
+       <div class="nav"><button class="ghost" id="back">Voltar</button>${online?`<button id="book" ${sending?"disabled":""}>${sending?"Reservando…":"Confirmar agendamento"}</button>`:`<a class="btn" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(waMsg())}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>`}</div>`;
+  } else {
+    const s=SERVICES.find(x=>x.id===st.svc), d=fromKey(st.day);
+    h=`<p class="ok">✓</p><h3>Horário reservado!</h3><div class="sum"><p><strong>${esc(s.nome)}</strong> · ${brl(s.preco)}</p><p>${DAYN[d.getDay()]}, ${d.toLocaleDateString("pt-BR")} às ${st.time}</p><p>${esc(st.name)}</p></div>
+       <p class="note">Se precisar desmarcar, avise o Fernando pelo WhatsApp.</p>
+       <div class="nav"><a class="btn ghost" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(waMsg())}" target="_blank" rel="noopener">Avisar no WhatsApp</a><button id="reset">Novo agendamento</button></div>`;
+  }
+  sc.innerHTML=h;
+}
+
+$("screen").addEventListener("click",async e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.svc){st.svc=b.dataset.svc;st.time=null}
+  else if(b.dataset.day){st.day=b.dataset.day;st.time=null;if(online)loadBusy(st.day)}
+  else if(b.dataset.time){st.time=b.dataset.time}
+  else if(b.id==="next"){st.step++}
+  else if(b.id==="back"){st.step--;err=""}
+  else if(b.id==="reset"){st={step:0,svc:null,day:null,time:null,name:st.name,phone:st.phone};busy={}}
+  else if(b.id==="book"){
+    if(sending) return; sending=true; err=""; render();
+    try{ doneId=await api("rpc/agendar",{p_servico:st.svc,p_inicio:iso(st.day,st.time),p_nome:st.name,p_tel:st.phone}); st.step=4; }
+    catch(x){ err=x.message; delete busy[st.day]; if(/ocupado|passou/.test(err)){st.step=1;st.time=null;} }
+    sending=false;
+  }
+  else return;
+  render();
+});
+$("screen").addEventListener("input",e=>{if(e.target.id==="nm")st.name=e.target.value;if(e.target.id==="ph")st.phone=e.target.value});
+$("screen").addEventListener("submit",e=>{e.preventDefault();if(st.name.trim().length<2||st.phone.replace(/\D/g,"").length<10){alertBox("Preencha nome e WhatsApp com DDD.");return}st.step=3;render()});
+function alertBox(m){let p=document.querySelector("#f .err");if(!p){p=document.createElement("p");p.className="err";document.getElementById("f").append(p)}p.textContent=m}
+
+drawStatic(); render();
+(async()=>{
+  try{
+    const [sv,hr]=await Promise.all([api("servicos?select=*&order=ordem"),api("horarios?select=*")]);
+    if(sv.length){SERVICES=sv;}
+    HOURS=[0,1,2,3,4,5,6].map(i=>{const r=hr.find(x=>x.dia_semana===i);return r&&r.abre?[r.abre.slice(0,5),r.fecha.slice(0,5)]:null});
+    online=true; drawStatic(); render();
+  }catch{ online=false; }
+})();
+}
+</script>
+</body>
+</html>
