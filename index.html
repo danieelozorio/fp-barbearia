@@ -187,7 +187,7 @@ async function api(path, body){
 }
 
 function drawStatic(){
-  $("svcList").innerHTML = SERVICES.map(s=>`<div><strong>${esc(s.nome)}</strong><span>${esc(s.descricao)} · ${esc(s.minutos)} min</span><em>${brl(s.preco)}</em></div>`).join("");
+  $("svcList").innerHTML = SERVICES.map(s=>`<div><strong>${esc(s.nome)}</strong><span>${esc(s.descricao)}</span><em>${brl(s.preco)}</em></div>`).join("");
   const today = fromKey(spToday()).getDay();
   $("hrs").innerHTML = [1,2,3,4,5,6,0].map(i=>`<div class="${i===today?"now":""}"><span>${DAYN[i]}${i===today?" (hoje)":""}</span><span>${HOURS[i]?HOURS[i].join(" às ").replace(/:00/g,"h"):"Fechado"}</span></div>`).join("");
 }
@@ -206,11 +206,10 @@ function days(){
 }
 function slots(k){
   const d=fromKey(k), h=HOURS[d.getDay()]; if(!h) return [];
-  const s=SERVICES.find(x=>x.id===st.svc), len=s?s.minutos:30, out=[];
+  const len=60, out=[];
   const n=spNow(), nowMin = k===spToday() ? n.getUTCHours()*60+n.getUTCMinutes()+15 : -1;
   const b=(busy[k]||[]);
-  for(let m=toMin(h[0]); m+len<=toMin(h[1]); m+=15){
-    if(m%30 && len>=30) continue;
+  for(let m=toMin(h[0]); m+len<=toMin(h[1]); m+=60){
     const t=pad(m/60|0)+":"+pad(m%60), a=Date.parse(iso(k,t)), z=a+len*60e3;
     const taken=b.some(x=>a<x[1]&&z>x[0]);
     out.push({t, off: m<nowMin || taken});
@@ -247,7 +246,7 @@ function render(){
        <div class="nav"><button type="button" class="ghost" id="back">Voltar</button><button>Revisar</button></div></form>`;
   } else if(st.step===3){
     const s=SERVICES.find(x=>x.id===st.svc), d=fromKey(st.day);
-    h=`<h3>Confere?</h3><div class="sum"><p><strong>${esc(s.nome)}</strong> · ${brl(s.preco)} · ${esc(s.minutos)} min</p><p>${DAYN[d.getDay()]}, ${d.toLocaleDateString("pt-BR")} às ${st.time}</p><p>${esc(st.name)} · ${esc(st.phone)}</p></div>
+    h=`<h3>Confere?</h3><div class="sum"><p><strong>${esc(s.nome)}</strong> · ${brl(s.preco)}</p><p>${DAYN[d.getDay()]}, ${d.toLocaleDateString("pt-BR")} às ${st.time}</p><p>${esc(st.name)} · ${esc(st.phone)}</p></div>
        ${err?`<p class="err">${esc(err)}</p>`:""}
        <div class="nav"><button class="ghost" id="back">Voltar</button>${online?`<button id="book" ${sending?"disabled":""}>${sending?"Reservando…":"Confirmar agendamento"}</button>`:`<a class="btn" href="https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(waMsg())}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>`}</div>`;
   } else {
